@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function aanAdmin() { return request.auth != null && request.auth.token.email_verified == true && get(/databases/$(database)/documents/aan_users/$(request.auth.uid)).data.role == 'admin'; }
+    match /aan_users/{id} { allow read: if request.auth != null && request.auth.token.email_verified == true && (request.auth.uid == id || aanAdmin()); allow write: if false; }
+    match /aan_submissions/{id} { allow read: if aanAdmin() || (request.auth != null && request.auth.token.email_verified == true && resource.data.uid == request.auth.uid); allow write: if false; }
+    match /aan_posts/{id} { allow read: if resource.data.published == true || aanAdmin(); allow write: if false; }
+    match /aan_settings/{id} { allow read: if id == 'public' || aanAdmin(); allow write: if false; }
+    match /aan_alumni/{id} { allow read: if aanAdmin() || (request.auth != null && request.auth.uid == id && request.auth.token.email_verified == true); allow write: if false; }
+    match /aan_requests/{id} { allow read: if aanAdmin(); allow write: if false; }
+    match /aan_campaigns/{id} { allow read: if aanAdmin(); allow write: if false; }
+    match /aan_email_jobs/{id} { allow read: if aanAdmin(); allow write: if false; }
+    match /aan_email_quota/{id} { allow read: if aanAdmin(); allow write: if false; }
+    match /aan_limits/{id} { allow read, write: if false; }
+  }
+}
