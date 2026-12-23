@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../functions/index.js',import.meta.url),'utf8');
+const helper=source.slice(source.indexOf('function accountVerified('),source.indexOf('async function verified('));
+const accountVerified=vm.runInNewContext(helper+'; accountVerified');
+const unverified={email:'alumni@example.com',email_verified:false};
+test('native email verification continues to work for old accounts',()=>assert.equal(accountVerified({...unverified,email_verified:true},{}),true));
+test('trusted Firestore manual approval works without native verification',()=>assert.equal(accountVerified(unverified,{email:'Alumni@example.com',verificationStatus:'verified'}),true));
+test('missing, pending, or malformed manual approval does not grant access',()=>{for(const record of [undefined,{}, {email:unverified.email,verificationStatus:'pending'},{email:unverified.email,verificationStatus:true},{email:unverified.email,verificationStatus:'Verified'}])assert.equal(accountVerified(unverified,record),false)});
+test('manual approval cannot be reused with a different email',()=>assert.equal(accountVerified(unverified,{email:'different@example.com',verificationStatus:'verified'}),false));
+test('no authenticated email means no verification',()=>assert.equal(accountVerified({}, {email:'',verificationStatus:'verified'}),false));
