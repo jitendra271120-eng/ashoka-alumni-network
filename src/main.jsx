@@ -64,7 +64,7 @@ function Provider({children}) {
 function Photo({src,alt='',className=''}){const [failed,set]=useState(false);useEffect(()=>set(false),[src]);return src&&!failed?<img className={className} src={src} alt={alt} loading="lazy" onError={()=>set(true)}/>:<div className={'photo-fallback '+className}><GraduationCap size={44}/><span>Ashoka Alumni Network</span></div>}
 function Btn({to,children,outline=false}){return <Link className={'btn '+(outline?'outline':'')} to={to}>{children}<ArrowUpRight size={17}/></Link>}
 function Header(){const [open,set]=useState(false);const {user,admin}=useApp();const loc=useLocation();useEffect(()=>set(false),[loc.pathname]);return <header><div className="header-inner"><Link to="/" aria-label="Ashoka Alumni Network home"><img className="logo" src="/assets/aan-logo.webp" alt="Ashoka Alumni AAN"/></Link><button className="mobile" aria-label="Toggle menu" onClick={()=>set(!open)}>{open?<X/>:<Menu/>}</button><nav className={open?'open':''}>{nav.map(([path,text])=><NavLink end={path==='/'} key={path} to={path}>{text}</NavLink>)}<Btn to={admin?'/admin':user?'/account':'/join'}>{admin?'Admin Dashboard':user?'My Account':'Join the Network'}</Btn></nav></div></header>}
-function Footer(){return <footer><div className="wrap footgrid"><div><img className="footerlogo" src="/assets/aan-logo.webp" alt="Ashoka Alumni"/><p>Connecting Ashoka graduates across generations through learning, meaningful relationships and lifelong engagement.</p></div><div><h4>Quick Links</h4>{nav.slice(0,4).map(([p,n])=><Link key={p} to={p}>{n}</Link>)}</div><div><h4>Engage With Us</h4><Link to="/involved">Get Involved</Link><Link to="/news">News & Announcements</Link><Link to="/newsletter">Newsletter</Link><Link to="/jobs">Career Opportunities</Link><Link to="/feedback">Alumni Feedback</Link><Link to="/submit-post">Share a Post</Link><Link to="/account">Sign in / My Account</Link></div><div><h4>Stay Connected</h4><a href="mailto:info@ashokainstitute.com">info@ashokainstitute.com</a><a href="tel:+919198840005">+91 9198840005</a><p>Paharia, Sarnath, Varanasi – 221007, Uttar Pradesh</p><a href={official} target="_blank" rel="noreferrer">Official college website ↗</a></div></div><div className="footbottom wrap"><span>© {new Date().getFullYear()} Ashoka Alumni Network</span><Link to="/privacy">Privacy & email preferences</Link></div></footer>}
+function Footer(){const {pathname}=useLocation();return <footer className={pathname==='/'?'aan-home-footer':undefined}><div className="wrap footgrid"><div><img className="footerlogo" src="/assets/aan-logo.webp" alt="Ashoka Alumni"/><p>Connecting Ashoka graduates across generations through learning, meaningful relationships and lifelong engagement.</p></div><div><h4>Quick Links</h4>{nav.slice(0,4).map(([p,n])=><Link key={p} to={p}>{n}</Link>)}</div><div><h4>Engage With Us</h4><Link to="/involved">Get Involved</Link><Link to="/news">News & Announcements</Link><Link to="/newsletter">Newsletter</Link><Link to="/jobs">Career Opportunities</Link><Link to="/feedback">Alumni Feedback</Link><Link to="/submit-post">Share a Post</Link><Link to="/account">Sign in / My Account</Link></div><div><h4>Stay Connected</h4><a href="mailto:info@ashokainstitute.com">info@ashokainstitute.com</a><a href="tel:+919198840005">+91 9198840005</a><p>Paharia, Sarnath, Varanasi – 221007, Uttar Pradesh</p><a href={official} target="_blank" rel="noreferrer">Official college website ↗</a></div></div><div className="footbottom wrap"><span>© {new Date().getFullYear()} Ashoka Alumni Network</span><Link to="/privacy">Privacy & email preferences</Link></div></footer>}
 function Hero({label,title,desc,home=false}){return <section className={'hero '+(home?'homehero':'')}><div className="hero-copy"><span className="eyebrow">{label}</span><h1>{title}</h1><p>{desc}</p>{home&&<Btn to="/join">Join the Network</Btn>}</div><div className="hero-photo"><Photo src={campus} alt="Students at Ashoka Institute"/></div></section>}
 function Heading({children,to,link='View all'}){return <div className="heading"><h2>{children}</h2>{to&&<Link to={to}>{link} <ArrowRight size={17}/></Link>}</div>}
 const todayIST=()=>{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-')};
@@ -74,7 +74,171 @@ function Cards({items}){return items.length?<div className="cards">{items.map(p=
 const reasons=[[Users,'Reunite','Reconnect with classmates and faculty.'],[Network,'Network','Build lasting professional connections.'],[TrendingUp,'Grow','Discover career and mentoring opportunities.'],[HeartHandshake,'Give Back','Share your experience with future generations.']];
 function Reasons(){return <div className="reasons">{reasons.map(([Icon,title,desc])=><div key={title}><Icon/><h3>{title}</h3><p>{desc}</p></div>)}</div>}
 function CTA({title,desc,to='/join',button='Join the Network'}){return <div className="cta"><Mail size={43}/><div><h2>{title}</h2><p>{desc}</p></div><Btn to={to}>{button}</Btn></div>}
-function Home(){const {items}=useApp();const employers=[{name:'Dr. Reddy’s',tag:'Healthcare & Life Sciences'},{name:'ICICI Prudential',tag:'Finance & Insurance'},{name:'IndiaMART',tag:'Technology & Digital Commerce'},{name:'VARANK Tech',tag:'Software & Engineering'}];return <><Hero home label="Ashoka Alumni Network" title="Your journey with Ashoka continues." desc="Reconnect with your classmates, build meaningful relationships and contribute to the growth of your alma mater."/><section className="soft"><div className="wrap letter"><Photo src={director} alt="Director Dr. Sarika Shrivastava"/><div><span className="eyebrow">A message from our institution</span><h2>Learning is a lifelong journey.</h2><p>Discover Ashoka’s commitment to holistic development, professional excellence and meaningful learning through the director’s published message.</p><strong>Dr. Sarika Shrivastava</strong><p className="muted">Director, Ashoka Institute</p><a className="redlink" href={official+'/message/director'} target="_blank" rel="noreferrer">Read the official message <ArrowUpRight size={15}/></a></div></div></section><section className="wrap section"><Heading>Where our alumni are working</Heading><div className="employer-wall">{employers.map((x,i)=><article className="employer-card" key={x.name}><span className="employer-badge">0{i+1}</span><div><strong>{x.name}</strong><small>{x.tag}</small></div></article>)}</div><small className="muted">Representative employers highlighted from published Ashoka placement and alumni information.</small></section><section className="stats"><div className="wrap statgrid">{[['5,000+','Alumni network'],['2010','Established'],['15+','Programs offered'],['5','Alumni meets through 2025']].map(([n,t])=><div key={t}><b>{n}</b><span>{t}</span></div>)}</div></section><section className="wrap section"><Heading>Benefits of staying connected</Heading><Reasons/></section><section className="wrap section"><Heading to="/stories">Alumni Stories</Heading><Cards items={items.filter(p=>p.type==='story').slice(0,3)}/></section><section className="wrap section split"><div><Heading to="/events">Chapters & Events</Heading><div className="stack">{items.filter(p=>p.type==='event').slice(0,3).map(p=><Mini key={p.id} p={p}/>)}</div></div><div><Heading to="/news">News & Announcements</Heading>{items.filter(p=>['news','announcement'].includes(p.type)).slice(0,4).map(p=><Mini key={p.id} p={p}/>)}</div></section><section className="wrap section"><CTA title="Get alumni updates in your inbox" desc="Receive new posts, events and career opportunities by email." to="/account" button="Manage email alerts"/></section></>}
+// V4.2: Homepage-only theme. The existing app routes and Firebase logic remain unchanged.
+const homePastelCSS = `
+.aan-home{--ink:#172033;--copy:#596174;--lav:#f1eafd;--blue:#e8f4fd;--mint:#e8f8ef;--peach:#fff0e4;--pink:#fceaf1;--stroke:#e7e5ef;background:#faf9fc;color:var(--ink);font-family:Poppins,sans-serif;padding-bottom:24px;overflow:hidden}
+.aan-home *{box-sizing:border-box;min-width:0}
+.aan-home .home-container{width:min(1400px,92%);margin-inline:auto}
+.aan-home .home-section{margin-top:30px}
+.aan-home .tone-lav{--tone:#f1eafd;--tone2:#faf6ff;--accent:#7540b8;--edge:#e5d9f8}
+.aan-home .tone-blue{--tone:#e5f3fd;--tone2:#f5faff;--accent:#176baf;--edge:#d2e9f9}
+.aan-home .tone-mint{--tone:#e5f7ed;--tone2:#f5fcf7;--accent:#217747;--edge:#d0eddb}
+.aan-home .tone-peach{--tone:#ffede1;--tone2:#fff9f4;--accent:#a94b19;--edge:#f7dfcd}
+.aan-home .tone-pink{--tone:#fbe8ef;--tone2:#fff6f9;--accent:#a83260;--edge:#f3d6e1}
+.aan-home .home-intro{position:relative;isolation:isolate;background:linear-gradient(115deg,#f3efff 0%,#f7f4fb 48%,#fbe6ef 100%);padding:40px 0 38px}
+.aan-home .home-intro:before,.aan-home .home-intro:after{content:'';position:absolute;z-index:-1;pointer-events:none;border-radius:50%}
+.aan-home .home-intro:before{width:380px;height:380px;top:-210px;right:7%;background:#e6dcf9a0}
+.aan-home .home-intro:after{width:290px;height:290px;bottom:-195px;left:-65px;background:#e2d8f580}
+.aan-home .home-hero-grid{display:grid;grid-template-columns:1fr 1.08fr;align-items:center;gap:clamp(20px,3.3vw,56px)}
+.aan-home .home-kicker{display:flex;align-items:center;gap:12px;color:var(--red);font-size:11px;font-weight:600;letter-spacing:.105em;text-transform:uppercase;line-height:1.6}
+.aan-home .home-kicker:after{content:'';width:40px;height:2px;background:var(--red);border-radius:2px}
+.aan-home h1{font-size:clamp(30px,3.35vw,50px);line-height:1.24;font-weight:600;letter-spacing:-.035em;margin:15px 0 15px;max-width:640px;color:#17192e;overflow-wrap:break-word}
+.aan-home .home-hero-copy p{font-size:clamp(13px,1.1vw,16px);line-height:1.8;color:var(--copy);max-width:555px}
+.aan-home .home-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px}
+.aan-home .home-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--red);background:var(--red);color:white;border-radius:8px;padding:11px 17px;min-height:43px;font-size:12px;font-weight:600;line-height:1.4;transition:background .2s,transform .2s,box-shadow .2s}
+.aan-home .home-btn:hover{color:#fff;background:#b90716;transform:translateY(-2px);box-shadow:0 5px 14px #dc071623}
+.aan-home .home-btn.secondary{background:#ffffff99;color:#273047;border-color:#e5a5b0}
+.aan-home .home-btn.secondary:hover{background:#fff;color:var(--red)}
+.aan-home .home-btn svg{flex-shrink:0}
+.aan-home .home-hero-image{border-radius:55px 20px 20px 20px;border:3px solid #fff;box-shadow:0 12px 32px #39334f13;overflow:hidden;position:relative;aspect-ratio:1.67;background:#e8e8f0}
+.aan-home .home-hero-image img,.aan-home .home-hero-image .photo-fallback{width:100%;height:100%;object-fit:cover;object-position:center}
+.aan-home .home-statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.aan-home .home-stat,.aan-home .home-employer,.aan-home .home-story,.aan-home .home-benefit,.aan-home .home-update{background:linear-gradient(120deg,var(--tone),var(--tone2));border:1px solid var(--edge);border-radius:15px;transition:transform .2s,box-shadow .2s,border-color .2s}
+.aan-home .home-stat{display:flex;align-items:center;gap:13px;padding:16px;min-height:94px}
+.aan-home .home-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:11px;background:#ffffffb8;color:var(--accent);box-shadow:0 2px 6px #18233b08}
+.aan-home .home-stat strong{display:block;font-size:clamp(18px,1.8vw,25px);line-height:1.22;font-weight:600;letter-spacing:-.025em;color:#1a2135}
+.aan-home .home-stat small{font-size:11px;line-height:1.5;color:var(--copy);display:block;margin-top:4px}
+.aan-home .home-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px;flex-wrap:wrap}
+.aan-home .home-title h2{display:flex;align-items:center;gap:10px;border:0;padding:0;margin:0;font-size:clamp(19px,1.75vw,25px);font-weight:600;line-height:1.35;letter-spacing:-.018em;color:var(--ink)}
+.aan-home .home-title h2:before{content:'';display:block;width:3px;height:25px;flex:0 0 3px;background:var(--red);border-radius:2px}
+.aan-home .home-title a,.aan-home .home-text-link{color:var(--red);font-size:12px;display:inline-flex;align-items:center;gap:6px;font-weight:600;line-height:1.5}
+.aan-home .home-title a:hover,.aan-home .home-text-link:hover{text-decoration:underline}
+.aan-home .home-employers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.aan-home .home-employer{padding:18px 14px;display:flex;align-items:center;gap:11px;min-height:81px}
+.aan-home .home-company-mark{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#ffffffc7;color:var(--accent);font-size:15px;font-weight:600;letter-spacing:-.04em}
+.aan-home .home-employer strong{color:var(--accent);font-weight:600;font-size:clamp(13px,1.23vw,18px);line-height:1.35;display:block}
+.aan-home .home-employer small{display:block;color:var(--copy);font-size:10px;line-height:1.5;margin-top:4px}
+.aan-home .home-footnote{display:block;color:var(--copy);font-size:10px;margin-top:9px;line-height:1.6}
+.aan-home .home-updates-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.aan-home .home-update-panel{border:1px solid var(--stroke);background:linear-gradient(130deg,#fff,#f8f5fc);border-radius:17px;padding:19px;box-shadow:0 4px 16px #24203505}
+.aan-home .home-update-list{display:grid;gap:9px}
+.aan-home .home-update{display:flex;align-items:center;gap:12px;padding:12px;min-height:76px;color:var(--ink)}
+.aan-home .home-update:hover,.aan-home .home-story:hover,.aan-home .home-benefit:hover,.aan-home .home-employer:hover{transform:translateY(-2px);box-shadow:0 6px 16px #30304a0d;color:var(--ink)}
+.aan-home .home-update-content{flex:1;overflow-wrap:anywhere}
+.aan-home .home-update-content strong{font-size:13px;font-weight:600;line-height:1.5;display:block}
+.aan-home .home-update-content small{display:flex;gap:5px 10px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--copy);margin-top:5px;line-height:1.4}
+.aan-home .home-meta{display:inline-flex;align-items:center;gap:4px}
+.aan-home .home-round-arrow{width:29px;height:29px;flex:0 0 29px;border-radius:50%;background:#ffffffc9;color:var(--red);display:grid;place-items:center}
+.aan-home .home-story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.aan-home .home-story{display:grid;grid-template-columns:minmax(0,105px) 1fr;gap:13px;align-items:center;padding:12px;color:var(--ink);min-height:150px}
+.aan-home .home-story-photo{aspect-ratio:3/4;overflow:hidden;border-radius:10px;background:#ffffffa0;display:flex;align-items:center;justify-content:center}
+.aan-home .home-story-photo img,.aan-home .home-story-photo .photo-fallback{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.aan-home .home-story-photo .photo-fallback span{display:none}
+.aan-home .home-story-photo .photo-fallback svg{width:33px;height:33px;color:var(--accent)}
+.aan-home .home-story h3{font-size:14px;font-weight:600;line-height:1.45;overflow-wrap:anywhere;margin:0 0 5px}
+.aan-home .home-story .home-story-meta{font-size:10.5px;color:var(--copy);line-height:1.6;overflow-wrap:anywhere}
+.aan-home .home-story p{font-size:11px;color:#434e61;line-height:1.6;margin:5px 0 8px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.aan-home .home-story .home-text-link{font-size:10.5px}
+.aan-home .home-benefit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.aan-home .home-benefit{padding:17px;min-height:133px}
+.aan-home .home-benefit-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.aan-home .home-benefit h3{font-size:15px;font-weight:600;line-height:1.4}
+.aan-home .home-benefit p{font-size:12px;color:#455167;line-height:1.75}
+.aan-home .home-director{display:grid;grid-template-columns:144px 1fr;align-items:center;gap:22px;border:1px solid var(--stroke);border-radius:17px;padding:20px;background:linear-gradient(120deg,#f1f3fe,#fff9fa)}
+.aan-home .home-director-picture{height:150px;overflow:hidden;border-radius:12px;background:#e9e8f1}
+.aan-home .home-director-picture img,.aan-home .home-director-picture .photo-fallback{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.aan-home .home-director h2{font-size:clamp(19px,1.7vw,24px);font-weight:600;line-height:1.35;margin:7px 0;color:var(--ink)}
+.aan-home .home-director p{font-size:12px;color:var(--copy);line-height:1.7;margin-bottom:7px}
+.aan-home .home-director strong{font-size:12px;font-weight:600;display:block;margin-bottom:7px}
+.aan-home .home-cta{display:flex;align-items:center;gap:17px;border:1px solid #f3d2e1;background:linear-gradient(115deg,#fbdce9,#fff1f6);border-radius:20px;padding:22px 25px}
+.aan-home .home-cta .home-cta-icon{color:var(--red);flex:0 0 40px}
+.aan-home .home-cta>div{flex:1}
+.aan-home .home-cta h2{font-size:clamp(18px,1.6vw,24px);font-weight:600;line-height:1.35;margin:0 0 4px}
+.aan-home .home-cta p{font-size:12px;color:#5c4654;line-height:1.6}
+.aan-home .home-empty{padding:22px;border:1px dashed #ded9e8;border-radius:12px;background:#fff8;color:var(--copy);font-size:12px;line-height:1.6;text-align:center}
+.aan-home a:focus-visible{outline:2px solid #aa1b36;outline-offset:3px}
+footer.aan-home-footer{background:#f1f0fa;color:#24283e;border-top:1px solid #e2dfee}
+footer.aan-home-footer .footgrid{padding:28px 0 24px;gap:22px}
+footer.aan-home-footer .footgrid>div{border-color:#dcd9e8}
+footer.aan-home-footer p,footer.aan-home-footer .footbottom{color:#53596c}
+footer.aan-home-footer h4{font-size:13px;font-weight:600}
+footer.aan-home-footer a{font-size:12px;color:#353d55;overflow-wrap:anywhere}
+footer.aan-home-footer a:hover{color:var(--red)}
+footer.aan-home-footer .footbottom{border-color:#dcd9e8;font-size:11px}
+@media(max-width:1050px){.aan-home .home-statgrid,.aan-home .home-employers,.aan-home .home-benefit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.aan-home .home-story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.aan-home .home-story{grid-template-columns:90px 1fr}.aan-home .home-update-panel{padding:15px}}
+@media(max-width:760px){.aan-home .home-intro{padding:26px 0}.aan-home .home-hero-grid,.aan-home .home-updates-grid{grid-template-columns:minmax(0,1fr);gap:17px}.aan-home h1{font-size:clamp(27px,6vw,38px);margin:12px 0}.aan-home .home-hero-image{border-radius:24px 13px 13px 13px;aspect-ratio:1.8}.aan-home .home-section{margin-top:24px}.aan-home .home-statgrid,.aan-home .home-employers,.aan-home .home-benefit-grid{gap:10px}.aan-home .home-stat{padding:11px;gap:8px;min-height:80px}.aan-home .home-stat strong{font-size:18px}.aan-home .home-icon{width:35px;height:35px;flex-basis:35px}.aan-home .home-icon svg{width:20px;height:20px}.aan-home .home-story-grid{grid-template-columns:1fr}.aan-home .home-story{min-height:120px;grid-template-columns:86px 1fr}.aan-home .home-employer{padding:12px 9px;gap:7px}.aan-home .home-company-mark{width:30px;height:30px;flex-basis:30px;font-size:12px}.aan-home .home-director{grid-template-columns:100px 1fr;gap:13px;padding:15px}.aan-home .home-director-picture{height:120px}.aan-home .home-cta{flex-wrap:wrap;padding:18px}.aan-home .home-cta>div{flex:1 1 65%}.aan-home .home-cta .home-btn{margin-left:0}.aan-home .home-benefit{padding:13px;min-height:125px}.aan-home .home-benefit h3{font-size:13px}.aan-home .home-benefit p{font-size:11px}.aan-home .home-benefit-top{gap:7px}}
+@media(max-width:380px){.aan-home .home-stat,.aan-home .home-employer{flex-direction:column;align-items:flex-start}.aan-home .home-benefit-top{flex-wrap:wrap}.aan-home .home-director{grid-template-columns:1fr}.aan-home .home-director-picture{width:110px}.aan-home .home-title h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.aan-home *{transition:none!important;animation:none!important}.aan-home .home-btn:hover,.aan-home .home-update:hover,.aan-home .home-story:hover,.aan-home .home-benefit:hover,.aan-home .home-employer:hover{transform:none}}
+`;
+const homeTones=['tone-lav','tone-blue','tone-mint','tone-peach','tone-pink'];
+function HomeTitle({children,to,link='View all'}){
+ return <div className="home-title"><h2>{children}</h2>{to&&<Link to={to}>{link}<ArrowRight size={15}/></Link>}</div>;
+}
+function HomeUpdate({post,tone}){
+ const Icon=post.type==='event'?CalendarDays:Newspaper;
+ return <Link className={'home-update '+tone} to={'/post/'+post.id}>
+  <span className="home-icon"><Icon size={22} strokeWidth={1.8}/></span>
+  <div className="home-update-content"><strong>{post.title}</strong><small>{post.date&&<span className="home-meta"><CalendarDays size={12}/>{fmt(post.date)}</span>}{post.venue&&<span className="home-meta"><MapPin size={12}/>{post.venue}</span>}</small></div>
+  <span className="home-round-arrow" aria-hidden="true"><ArrowRight size={16}/></span>
+ </Link>;
+}
+function Home(){
+ const {items,user,admin,postsLoading}=useApp();
+ const accountPath=admin?'/admin':user?'/account':'/join';
+ const employers=[['Dr. Reddy’s','Healthcare & Life Sciences','DR'],['ICICI Prudential','Finance & Insurance','IP'],['IndiaMART','Technology & Digital Commerce','IM'],['VARANK Tech','Software & Engineering','VT']];
+ const statistics=[[Users,'5,000+','Alumni network'],[CalendarDays,'Since 2010','Established'],[GraduationCap,'15+','Programs offered'],[HeartHandshake,'5','Alumni meets through 2025']];
+ const events=items.filter(p=>p.type==='event').slice(0,3);
+ const news=items.filter(p=>['news','announcement'].includes(p.type)).slice(0,3);
+ const stories=items.filter(p=>p.type==='story').slice(0,3);
+ return <div className="aan-home">
+  <style>{homePastelCSS}</style>
+  <section className="home-intro">
+   <div className="home-container home-hero-grid">
+    <div className="home-hero-copy">
+     <span className="home-kicker">Ashoka Alumni Network</span>
+     <h1>Your journey with Ashoka continues.</h1>
+     <p>Reconnect with your classmates, build meaningful relationships and contribute to the growth of your alma mater.</p>
+     <div className="home-hero-actions">
+      <Link className="home-btn" to={accountPath}><Users size={17}/>{admin?'Admin Dashboard':user?'My Account':'Join the Network'}</Link>
+      <Link className="home-btn secondary" to="/stories">Explore Alumni Stories<ArrowRight size={15}/></Link>
+     </div>
+    </div>
+    <div className="home-hero-image"><Photo src={campus} alt="Ashoka Institute of Technology and Management"/></div>
+   </div>
+  </section>
+  <div className="home-container">
+   <section className="home-statgrid" aria-label="Ashoka at a glance">
+    {statistics.map(([Icon,value,label],i)=><article className={'home-stat '+homeTones[i]} key={label}><span className="home-icon"><Icon size={23} strokeWidth={1.8}/></span><div><strong>{value}</strong><small>{label}</small></div></article>)}
+   </section>
+   <section className="home-section">
+    <HomeTitle>Where our alumni are working</HomeTitle>
+    <div className="home-employers">{employers.map(([name,tag,mark],i)=><article className={'home-employer '+homeTones[i]} key={name}><span className="home-company-mark" aria-hidden="true">{mark}</span><div><strong>{name}</strong><small>{tag}</small></div></article>)}</div>
+    <small className="home-footnote">Representative employers highlighted in Ashoka placement and alumni information.</small>
+   </section>
+   <section className="home-section home-updates-grid" aria-label="Latest events and news">
+    <div className="home-update-panel"><HomeTitle to="/events">Chapters &amp; Events</HomeTitle><div className="home-update-list">{events.length?events.map((p,i)=><HomeUpdate key={p.id} post={p} tone={homeTones[i%homeTones.length]}/>):<div className="home-empty">{postsLoading?'Loading events…':'No published events yet.'}</div>}</div></div>
+    <div className="home-update-panel"><HomeTitle to="/news">News &amp; Announcements</HomeTitle><div className="home-update-list">{news.length?news.map((p,i)=><HomeUpdate key={p.id} post={p} tone={homeTones[(i+3)%homeTones.length]}/>):<div className="home-empty">{postsLoading?'Loading news…':'No published announcements yet.'}</div>}</div></div>
+   </section>
+   <section className="home-section">
+    <HomeTitle to="/stories" link="View all stories">Alumni Stories</HomeTitle>
+    {stories.length?<div className="home-story-grid">{stories.map((p,i)=><Link key={p.id} to={'/post/'+p.id} className={'home-story '+homeTones[i%homeTones.length]}><div className="home-story-photo"><Photo src={p.image} alt={p.title}/></div><div><h3>{p.title}</h3>{p.authorName&&<div className="home-story-meta">By {p.authorName}</div>}{p.subtitle&&<div className="home-story-meta">{p.subtitle}</div>}<p>{p.body}</p><span className="home-text-link">Read story<ArrowRight size={13}/></span></div></Link>)}</div>:<div className="home-empty">{postsLoading?'Loading alumni stories…':'No published stories yet. Share your journey with Ashoka.'}</div>}
+   </section>
+   <section className="home-section">
+    <HomeTitle>Benefits of staying connected</HomeTitle>
+    <div className="home-benefit-grid">{reasons.map(([Icon,title,desc],i)=><article key={title} className={'home-benefit '+homeTones[i]}><div className="home-benefit-top"><span className="home-icon"><Icon size={23} strokeWidth={1.8}/></span><h3>{title}</h3></div><p>{desc}</p></article>)}</div>
+   </section>
+   <section className="home-section home-director" aria-label="A message from our institution">
+    <div className="home-director-picture"><Photo src={director} alt="Director Dr. Sarika Shrivastava"/></div>
+    <div><span className="home-kicker">A message from our institution</span><h2>Learning is a lifelong journey.</h2><p>Discover Ashoka’s commitment to holistic development, professional excellence and meaningful learning through the director’s published message.</p><strong>Dr. Sarika Shrivastava · Director, Ashoka Institute</strong><a className="home-text-link" href={official+'/message/director'} target="_blank" rel="noreferrer">Read the official message<ArrowUpRight size={14}/></a></div>
+   </section>
+   <section className="home-section home-cta">
+    <Mail size={37} strokeWidth={1.7} className="home-cta-icon"/>
+    <div><h2>Stay connected with Ashoka</h2><p>Get the latest alumni news, events and opportunities in your inbox. Manage your email preferences from your account.</p></div>
+    <Link className="home-btn" to="/account">Manage email alerts<ArrowRight size={15}/></Link>
+   </section>
+  </div>
+ </div>;
+}
 function Mini({p}){return <Link to={'/post/'+p.id} className="mini"><span className="mini-icon">{p.type==='event'?<CalendarDays/>:<Newspaper/>}</span><div><strong>{p.title}</strong><small>{fmt(p.date)} {p.venue&&' · '+p.venue}</small></div><ArrowRight size={17}/></Link>}
 function About(){return <><Hero label="About Us & Contact" title="About Ashoka Alumni Network" desc="A community committed to staying connected, collaborating and giving back."/><section className="wrap section letter"><Photo src={campus} alt="Ashoka students"/><div><Heading>About us</Heading><p>Established on 22 February 2010, Ashoka Institute of Technology & Management is located near Sarnath in Varanasi. Its programs span engineering, management, pharmacy, computer applications and commerce.</p><p>The alumni association connects graduates with faculty and students through professional interaction, career guidance and reunions.</p><a className="redlink" href={official+'/about-us'}>Explore the institute ↗</a></div></section><section className="soft"><div className="wrap section reasons">{[[HeartHandshake,'Our mission','Build a supportive network that shares knowledge and opportunity.'],[Network,'Our vision','Enable lifelong connections across Ashoka generations.'],[GraduationCap,'Our objectives','Mentorship, career guidance, alumni engagement and institutional growth.']].map(([I,t,d])=><div key={t}><I/><h3>{t}</h3><p>{d}</p></div>)}</div></section><section className="wrap section split"><div><Heading>Get in touch</Heading><p><MapPin/> Ashoka Engineering Chauraha, Paharia, Sarnath, Varanasi – 221007</p><p><Mail/> <a href="mailto:info@ashokainstitute.com">info@ashokainstitute.com</a></p><p><Phone/> <a href="tel:+919198840005">+91 9198840005</a></p><p><Clock/> Monday–Saturday, 9 AM–5 PM</p><a className="redlink" href={official+'/contact-us'}>Official contact page ↗</a></div><RequestForm kind="contact" title="Send us a message"/></section></>}
 function Listing({kind,title,desc,label}){const {items}=useApp();const [search,setSearch]=useState(''),[filter,setFilter]=useState('all'),[page,setPage]=useState(1);const categories=kind==='news'?['news','announcement','event','story','job','newsletter']:kind==='events'?['event','gallery']:[kind];const data=items.filter(p=>categories.includes(p.type)&&(filter==='all'||p.type===filter)&&[p.title,p.subtitle,p.body,p.venue].join(' ').toLowerCase().includes(search.toLowerCase()));const pages=Math.max(1,Math.ceil(data.length/9));const current=Math.min(page,pages);return <><Hero label={label} title={title} desc={desc}/><section className="wrap section"><div className="filters"><div className="tabs"><button className={filter==='all'?'active':''} onClick={()=>{setFilter('all');setPage(1)}}>All</button>{categories.length>1&&categories.map(k=><button key={k} className={filter===k?'active':''} onClick={()=>{setFilter(k);setPage(1)}}>{names[k]}</button>)}</div><div className="search"><Search size={17}/><input aria-label="Search posts" placeholder="Search…" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/></div></div>{kind==='events'?<><Heading>Upcoming events</Heading><Cards items={data.filter(p=>p.type==='event'&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&p.date>=todayIST())}/><Heading>Past events & gallery</Heading><Cards items={data.filter(p=>p.type==='gallery'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||p.date<todayIST()).slice((current-1)*9,current*9)}/><p><a className="redlink" href={official+'/media/Photo%2BGallery'}>Official Ashoka photo gallery ↗</a></p></>:<Cards items={data.slice((current-1)*9,current*9)}/>}<div className="pagination">{Array.from({length:pages},(_,i)=><button key={i} className={current===i+1?'active':''} onClick={()=>setPage(i+1)}>{i+1}</button>)}</div>{['news','events'].includes(kind)&&<p><Btn to={'/submit-post?type='+(kind==='events'?'event':'news')} outline>Share a post</Btn></p>}<CTA title={kind==='story'?'Share your alumni story':'Stay connected with Ashoka'} desc={kind==='story'?'Tell us about your journey and inspire others.':'Receive announcements and updates by email.'} to={kind==='story'?'/submit-post?type=story':kind==='job'?'/submit-post?type=job':'/account'} button={kind==='story'?'Submit your story':kind==='job'?'Share an opportunity':'Email preferences'}/></section></>}
