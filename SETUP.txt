@@ -1,0 +1,9 @@
+AAN new Firebase project fix (based on supplied V2 ZIP)
+1. Copy firestore.rules, storage.rules, firebase.json, .firebaserc and .env.example into existing AAN project root. The dedicated project is ashoka-alumni-network. Verify before deployment.
+2. Optional: copy src/main.jsx to preserve action popups but replace blocking background feed error with a retry notice and console diagnostics. Based on V2; merge if you edited this file since V2.
+3. Optional: copy functions/set-admin.mjs if you use the trusted terminal helper. It now targets the new project. The Firebase console method does not require the helper.
+4. Replace all six values in your existing root .env with the NEW Firebase web app Config (do not paste placeholder values from .env.example). Update Vercel environment variables and redeploy. Restart local Vite.
+5. firebase deploy --only firestore:rules,storage --project ashoka-alumni-network
+6. Enable Email/Password, add Vercel hostname to authorized domains, set Brevo secret in new project and configure functions/.env with verified sender and real site URL. Deploy functions from the full project: firebase deploy --only functions:ashoka-alumni --project ashoka-alumni-network
+7. Create a separate admin Auth user and verify the email. In aan_users create a doc with the exact Auth UID, role (string) admin, email (string) admin email. Sign out and sign back in at /admin/login. This is the highest role in V2. Do not use superadmin as the role string.
+Existing old-project data is not migrated. No private credentials are included. Rules and live Firebase connectivity have not been emulator/live tested.
