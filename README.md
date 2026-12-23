@@ -1,6 +1,21 @@
+# V4 update — Poppins and admin deletion
+
+This version combines V3 manual verification and the employer-section redesign. The font is loaded via Google Fonts; sans-serif is the fallback if the font network is blocked. All existing Firebase collections and web configuration are preserved. No secrets or node_modules are bundled.
+
+## Upgrade
+Copy the contents over the existing repository (keep `.git`, your local `.env` and `functions/.env`). Back up Firestore records before using permanent Delete actions. Run `npm ci`, `npm run build`, then `cd functions`, `npm ci`, `cd ..`. Deploy Firestore and Storage rules with `firebase deploy --only firestore:rules,storage --project ashoka-alumni-network`, and functions with `firebase deploy --only functions:ashoka-alumni --project ashoka-alumni-network`. Commit/push to the connected GitHub main branch. Retain the existing Brevo secret.
+
+## Delete safeguards
+- Academic records cannot be deleted while child options or student references exist. Deactivate instead.
+- Admin deletion of a member submission also removes its linked published post, if approved, and cancels its active campaign. Email already sent cannot be recalled.
+- User deletion is for students only; admin accounts are managed in Firebase Console. Auth account and private profile, requests, submissions, feedback answers and rate limits are removed. Published posts and email logs are retained. A minimal deleted-UID marker in aan_users prevents stale sessions from recreating the account. If cleanup fails, retry via Users.
+- Close feedback forms before deleting them. Deleting a form deletes its responses; campaign history stays available. Individual response deletion allows resubmission while the form is open.
+- Active email campaigns must be canceled before deletion; in-flight sends/logs cannot be deleted. Retain logs for audit as needed.
+- The overview is a statistics/initialization page, not a record list.
+
 # Ashoka Alumni Network — V3
 
-Updated from the supplied `ashoka-alumni(1).zip`. Existing public website, Archivo font, red/black/white design, Firebase role switching, member posts, moderation and Brevo alerts are retained. New features: admin-managed academic hierarchy, registration dropdowns, required profile completion, filtered student CSV exports, feedback builder, secure submissions and feedback email invitations.
+Updated from the supplied `ashoka-alumni(1).zip`. Existing public website, Poppins font, red/black/white design, Firebase role switching, member posts, moderation and Brevo alerts are retained. New features: admin-managed academic hierarchy, registration dropdowns, required profile completion, filtered student CSV exports, feedback builder, secure submissions and feedback email invitations.
 
 ## 1. Install and test on your computer
 

@@ -2,7 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function verified() {
-      return request.auth != null && (request.auth.token.email_verified == true || manualVerified());
+      return request.auth != null && !removedAccount() && (request.auth.token.email_verified == true || manualVerified());
+    }
+    function removedAccount() {
+      let userPath = /databases/$(database)/documents/aan_users/$(request.auth.uid);
+      return exists(userPath) && get(userPath).data.get('role', '') == 'deleted';
     }
     function manualVerified() {
       let userPath = /databases/$(database)/documents/aan_users/$(request.auth.uid);
