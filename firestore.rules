@@ -7,22 +7,39 @@ service cloud.firestore {
     function aanAdmin() {
       return verified() && exists(/databases/$(database)/documents/aan_users/$(request.auth.uid)) && get(/databases/$(database)/documents/aan_users/$(request.auth.uid)).data.role == 'admin';
     }
+    function academicChoice(a) {
+      return a is map && a.keys().hasOnly(['sessionId','departmentId','branchId'])
+        && a.keys().hasAll(['sessionId','departmentId','branchId'])
+        && a.sessionId is string && a.departmentId is string && a.branchId is string
+        && get(/databases/$(database)/documents/aan_academics/$(a.sessionId)).data.type == 'session'
+        && get(/databases/$(database)/documents/aan_academics/$(a.sessionId)).data.active == true
+        && get(/databases/$(database)/documents/aan_academics/$(a.departmentId)).data.type == 'department'
+        && get(/databases/$(database)/documents/aan_academics/$(a.departmentId)).data.active == true
+        && get(/databases/$(database)/documents/aan_academics/$(a.departmentId)).data.parentId == a.sessionId
+        && get(/databases/$(database)/documents/aan_academics/$(a.branchId)).data.type == 'branch'
+        && get(/databases/$(database)/documents/aan_academics/$(a.branchId)).data.active == true
+        && get(/databases/$(database)/documents/aan_academics/$(a.branchId)).data.parentId == a.departmentId;
+    }
     match /aan_users/{id} {
-      // The account owner may read their role even before email verification.
       allow get: if (request.auth != null && request.auth.uid == id) || aanAdmin();
       allow list: if aanAdmin();
-      // A new account may only create its own student role, never an admin role.
-      allow create: if request.auth != null
-        && request.auth.uid == id
+      allow create: if request.auth != null && request.auth.uid == id
         && request.auth.token.email is string
-        && request.resource.data.keys().hasOnly(['email','role','createdAt'])
+        && request.resource.data.keys().hasOnly(['email','role','createdAt','registrationAcademic'])
         && request.resource.data.keys().hasAll(['email','role','createdAt'])
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.role == 'student'
-        && request.resource.data.createdAt == request.time;
-      // Roles can only be changed from the Firebase Console or trusted Admin SDK.
-      allow update, delete: if false;
+        && request.resource.data.createdAt == request.time
+        && (!('registrationAcademic' in request.resource.data) || academicChoice(request.resource.data.registrationAcademic));
+      allow update: if request.auth != null && request.auth.uid == id
+        && resource.data.role in ['student','alumni']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registrationAcademic'])
+        && academicChoice(request.resource.data.registrationAcademic);
+      allow delete: if false;
     }
+    match /aan_academics/{id} { allow read: if true; allow write: if false; }
+    match /aan_feedback_forms/{id} { allow read: if aanAdmin() || (verified() && resource.data.status == 'published'); allow write: if false; }
+    match /aan_feedback_responses/{id} { allow read: if aanAdmin() || (verified() && resource.data.uid == request.auth.uid); allow write: if false; }
     match /aan_posts/{id} { allow read: if resource.data.published == true || aanAdmin(); allow write: if false; }
     match /aan_settings/{id} { allow read: if id == 'public' || aanAdmin(); allow write: if false; }
     match /aan_alumni/{id} { allow read: if (verified() && request.auth.uid == id) || aanAdmin(); allow write: if false; }
